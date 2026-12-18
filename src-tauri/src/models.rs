@@ -115,6 +115,17 @@ pub struct SystemInfo {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct DependencyStatus {
+    pub umu_run: bool,
+    pub gamemoderun: bool,
+    pub mangohud: bool,
+    pub winetricks: bool,
+    pub box64: bool,
+    pub fex: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct GameStartedEvent {
     pub game_id: String,
     pub pid: u32,

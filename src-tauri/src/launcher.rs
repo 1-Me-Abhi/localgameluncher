@@ -1,5 +1,7 @@
 use crate::commands::{expand_tilde, save_library};
-use crate::models::{AppState, GameExitedEvent, GameLogEvent, GameStartedEvent, RunningProcess};
+use crate::models::{
+    AppState, DependencyStatus, GameExitedEvent, GameLogEvent, GameStartedEvent, RunningProcess,
+};
 use chrono::Utc;
 use std::path::PathBuf;
 use std::process::Stdio;
@@ -298,4 +300,56 @@ pub async fn get_game_logs(game_id: String) -> Result<String, String> {
     tokio::fs::read_to_string(&log_path)
         .await
         .map_err(|e| format!("Failed to read log file: {e}"))
+}
+
+#[tauri::command]
+pub async fn run_winetricks(state: State<'_, AppState>, game_id: String) -> Result<(), String> {
+    if !command_exists("umu-run") {
+        return Err("umu-run was not found in $PATH.".to_string());
+    }
+
+    let game = {
+        let library = state.library.lock().await;
+        library
+            .games
+            .iter()
+            .find(|g| g.id == game_id)
+            .cloned()
+            .ok_or_else(|| format!("Game not found: {game_id}"))?
+    };
+
+    let prefix_path = expand_tilde(&game.prefix_path);
+    tokio::fs::create_dir_all(&prefix_path)
+        .await
+        .map_err(|e| format!("Failed to create prefix directory: {e}"))?;
+
+    Command::new("umu-run")
+        .arg("winetricks")
+        .env("WINEPREFIX", prefix_path.to_string_lossy().as_ref())
+        .env("PROTONPATH", &game.proton_path)
+        .env(
+            "GAMEID",
+            if game.umu_game_id.trim().is_empty() {
+                "umu-default"
+            } else {
+                &game.umu_game_id
+            },
+        )
+        .env("STORE", "none")
+        .spawn()
+        .map_err(|e| format!("Failed to launch winetricks via umu-run: {e}"))?;
+
+    Ok(())
+}
+
+#[tauri::command]
+pub fn check_dependencies() -> DependencyStatus {
+    DependencyStatus {
+        umu_run: command_exists("umu-run"),
+        gamemoderun: command_exists("gamemoderun"),
+        mangohud: command_exists("mangohud"),
+        winetricks: command_exists("winetricks"),
+        box64: command_exists("box64"),
+        fex: command_exists("FEXInterpreter") || command_exists("FEXBash"),
+    }
 }

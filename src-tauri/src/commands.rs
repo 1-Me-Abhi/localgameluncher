@@ -357,3 +357,38 @@ pub fn get_system_info() -> SystemInfo {
         os: std::env::consts::OS.to_string(),
     }
 }
+
+#[tauri::command]
+pub async fn open_folder(path: String) -> Result<(), String> {
+    let target = expand_tilde(&path);
+    if !target.exists() {
+        return Err(format!("Folder does not exist: {}", target.display()));
+    }
+    tokio::process::Command::new("xdg-open")
+        .arg(&target)
+        .spawn()
+        .map_err(|e| format!("Failed to open folder with xdg-open: {e}"))?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn delete_prefix(state: State<'_, AppState>, game_id: String) -> Result<(), String> {
+    let prefix_path = {
+        let library = state.library.lock().await;
+        let game = library
+            .games
+            .iter()
+            .find(|g| g.id == game_id)
+            .ok_or_else(|| format!("Game not found: {game_id}"))?;
+        expand_tilde(&game.prefix_path)
+    };
+
+    if !prefix_path.exists() {
+        return Ok(());
+    }
+
+    tokio::fs::remove_dir_all(&prefix_path)
+        .await
+        .map_err(|e| format!("Failed to delete prefix directory: {e}"))?;
+    Ok(())
+}

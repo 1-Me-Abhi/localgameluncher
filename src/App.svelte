@@ -4,9 +4,13 @@
   import { Cpu, Gamepad2, Plus, Settings, Terminal } from "@lucide/svelte";
   import { api } from "./api";
   import AddGameModal from "./components/AddGameModal.svelte";
+  import GameDetailsModal from "./components/GameDetailsModal.svelte";
   import LibraryView from "./components/LibraryView.svelte";
   import LogsView from "./components/LogsView.svelte";
+  import SettingsView from "./components/SettingsView.svelte";
   import type {
+    AppSettings,
+    DependencyStatus,
     Game,
     GameExitedEvent,
     GameLogEvent,
@@ -21,26 +25,36 @@
   let library = $state<LibraryData | null>(null);
   let protonVersions = $state<ProtonVersion[]>([]);
   let systemInfo = $state<SystemInfo | null>(null);
+  let dependencies = $state<DependencyStatus | null>(null);
   let isAddModalOpen = $state(false);
+  let selectedGame = $state<Game | null>(null);
   let runningGameIds = $state(new Set<string>());
   let liveLogs = $state<Record<string, GameLogEvent[]>>({});
   let selectedLogGameId = $state<string | null>(null);
   let notice = $state<string | null>(null);
+
+  async function refreshEnvironment() {
+    const [protons, sys, deps] = await Promise.all([
+      api.scanProtonVersions(),
+      api.getSystemInfo(),
+      api.checkDependencies(),
+    ]);
+    protonVersions = protons;
+    systemInfo = sys;
+    dependencies = deps;
+  }
 
   onMount(() => {
     const unlisteners: UnlistenFn[] = [];
 
     (async () => {
       try {
-        const [lib, protons, sys, running] = await Promise.all([
+        const [lib, running] = await Promise.all([
           api.getLibrary(),
-          api.scanProtonVersions(),
-          api.getSystemInfo(),
           api.getRunningGames(),
+          refreshEnvironment(),
         ]);
         library = lib;
-        protonVersions = protons;
-        systemInfo = sys;
         runningGameIds = new Set(running);
       } catch (err) {
         notice = `Failed to load initial state: ${String(err)}`;
@@ -59,7 +73,12 @@
           next.delete(event.payload.gameId);
           runningGameIds = next;
           try {
-            library = await api.getLibrary();
+            const refreshed = await api.getLibrary();
+            library = refreshed;
+            if (selectedGame?.id === event.payload.gameId) {
+              selectedGame =
+                refreshed.games.find((g) => g.id === event.payload.gameId) ?? null;
+            }
           } catch {
             // ignore refresh failure
           }
@@ -89,6 +108,36 @@
     }
   }
 
+  function handleGameUpdated(updated: Game) {
+    if (library) {
+      library = {
+        ...library,
+        games: library.games.map((g) => (g.id === updated.id ? updated : g)),
+      };
+    }
+    if (selectedGame?.id === updated.id) {
+      selectedGame = updated;
+    }
+  }
+
+  function handleGameRemoved(gameId: string) {
+    if (library) {
+      library = {
+        ...library,
+        games: library.games.filter((g) => g.id !== gameId),
+      };
+    }
+    if (selectedGame?.id === gameId) {
+      selectedGame = null;
+    }
+  }
+
+  function handleSettingsSaved(settings: AppSettings) {
+    if (library) {
+      library = { ...library, settings };
+    }
+  }
+
   async function handlePlayGame(game: Game) {
     notice = null;
     try {
@@ -105,10 +154,6 @@
     } catch (err) {
       notice = String(err);
     }
-  }
-
-  function handleOpenDetails(game: Game) {
-    notice = `Game details modal for "${game.title}" will be wired in Phase 4.`;
   }
 
   function handleClearLiveLogs(gameId: string) {
@@ -211,7 +256,7 @@
         onAddGame={() => (isAddModalOpen = true)}
         onPlayGame={handlePlayGame}
         onStopGame={handleStopGame}
-        onOpenDetails={handleOpenDetails}
+        onOpenDetails={(game) => (selectedGame = game)}
       />
     {:else if activeTab === "logs"}
       <LogsView
@@ -221,23 +266,15 @@
         onSelectGame={(id) => (selectedLogGameId = id)}
         onClearLiveLogs={handleClearLiveLogs}
       />
-    {:else if activeTab === "settings"}
-      <div class="flex-1 overflow-y-auto p-6">
-        <h1 class="text-xl font-semibold text-white">Settings</h1>
-        <p class="mt-1 text-sm text-slate-400">
-          Detected Proton compatibility tools ({protonVersions.length}):
-        </p>
-        <ul class="mt-4 space-y-2">
-          {#each protonVersions as pv (pv.path)}
-            <li
-              class="flex items-center justify-between rounded-xl border border-[#262b36] bg-[#181b21] px-4 py-3 text-sm"
-            >
-              <span class="font-medium text-slate-100">{pv.name}</span>
-              <span class="text-xs text-slate-400">{pv.source}</span>
-            </li>
-          {/each}
-        </ul>
-      </div>
+    {:else if activeTab === "settings" && library}
+      <SettingsView
+        settings={library.settings}
+        {protonVersions}
+        {dependencies}
+        {systemInfo}
+        onSettingsSaved={handleSettingsSaved}
+        onRefreshEnvironment={refreshEnvironment}
+      />
     {/if}
   </main>
 
@@ -247,5 +284,16 @@
     {protonVersions}
     onClose={() => (isAddModalOpen = false)}
     onGameAdded={handleGameAdded}
+  />
+
+  <GameDetailsModal
+    game={selectedGame}
+    isRunning={selectedGame ? runningGameIds.has(selectedGame.id) : false}
+    {protonVersions}
+    onClose={() => (selectedGame = null)}
+    onPlay={handlePlayGame}
+    onStop={handleStopGame}
+    onGameUpdated={handleGameUpdated}
+    onGameRemoved={handleGameRemoved}
   />
 </div>

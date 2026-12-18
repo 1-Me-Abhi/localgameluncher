@@ -63,6 +63,15 @@ export interface SystemInfo {
   isArm64: boolean;
 }
 
+export interface DependencyStatus {
+  umuRun: boolean;
+  gamemoderun: boolean;
+  mangohud: boolean;
+  winetricks: boolean;
+  box64: boolean;
+  fex: boolean;
+}
+
 export interface GameStartedEvent {
   gameId: string;
   pid: number;

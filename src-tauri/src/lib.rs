@@ -3,10 +3,13 @@ pub mod launcher;
 pub mod models;
 
 use commands::{
-    add_game, get_library, get_system_info, load_library_sync, remove_game, resolve_library_path,
-    save_cover_image, scan_exe_files, scan_proton_versions, update_game, update_settings,
+    add_game, delete_prefix, get_library, get_system_info, load_library_sync, open_folder,
+    remove_game, resolve_library_path, save_cover_image, scan_exe_files, scan_proton_versions,
+    update_game, update_settings,
 };
-use launcher::{get_game_logs, get_running_games, launch_game, stop_game};
+use launcher::{
+    check_dependencies, get_game_logs, get_running_games, launch_game, run_winetricks, stop_game,
+};
 use models::AppState;
 use std::collections::HashMap;
 use tokio::sync::Mutex;
@@ -40,6 +43,10 @@ pub fn run() {
             stop_game,
             get_running_games,
             get_game_logs,
+            open_folder,
+            delete_prefix,
+            run_winetricks,
+            check_dependencies,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

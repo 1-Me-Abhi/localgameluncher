@@ -2,6 +2,7 @@ import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type {
   AddGameInput,
   AppSettings,
+  DependencyStatus,
   Game,
   LibraryData,
   ProtonVersion,
@@ -26,6 +27,10 @@ export const api = {
   stopGame: (gameId: string) => invoke<void>("stop_game", { gameId }),
   getRunningGames: () => invoke<string[]>("get_running_games"),
   getGameLogs: (gameId: string) => invoke<string>("get_game_logs", { gameId }),
+  openFolder: (path: string) => invoke<void>("open_folder", { path }),
+  deletePrefix: (gameId: string) => invoke<void>("delete_prefix", { gameId }),
+  runWinetricks: (gameId: string) => invoke<void>("run_winetricks", { gameId }),
+  checkDependencies: () => invoke<DependencyStatus>("check_dependencies"),
 };
 
 export function resolveCoverSrc(coverImagePath: string | null): string | null {
