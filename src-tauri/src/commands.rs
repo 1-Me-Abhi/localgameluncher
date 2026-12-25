@@ -209,7 +209,11 @@ fn is_ignored_exe(file_name_lower: &str) -> bool {
     {
         return true;
     }
-    if file_name_lower.contains("crashhandler") || file_name_lower.contains("redist") {
+    if file_name_lower.contains("crashhandler")
+        || file_name_lower.contains("crashpad")
+        || file_name_lower.contains("crashreport")
+        || file_name_lower.contains("redist")
+    {
         return true;
     }
     false

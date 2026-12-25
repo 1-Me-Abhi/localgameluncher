@@ -10,3 +10,9 @@ src-tauri/gen/
 *.log
 .DS_Store
 Thumbs.db
+
+# Arch packaging build artifacts
+packaging/arch/pkg/
+packaging/arch/src/
+packaging/arch/*.pkg.tar.*
+packaging/arch/local-proton/

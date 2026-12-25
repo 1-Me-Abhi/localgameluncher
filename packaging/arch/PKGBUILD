@@ -1,0 +1,48 @@
+# Maintainer: Abhi <https://github.com/1-Me-Abhi>
+pkgname=local-proton
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Lightweight local Windows game launcher powered by umu-run"
+arch=('aarch64' 'x86_64')
+url="https://github.com/1-Me-Abhi/localgameluncher"
+license=('MIT')
+depends=(
+  'webkit2gtk-4.1'
+  'gtk3'
+  'librsvg'
+  'umu-launcher'
+)
+optdepends=(
+  'gamemode: performance mode via gamemoderun'
+  'mangohud: FPS and telemetry overlay'
+  'winetricks: install Windows runtime DLLs in prefixes'
+)
+makedepends=('cargo' 'nodejs' 'npm' 'git')
+source=(
+  "$pkgname::git+file://${startdir}/../.."
+  "local-proton.desktop"
+)
+sha256sums=('SKIP' 'SKIP')
+
+build() {
+  cd "$srcdir/$pkgname"
+
+  npm ci
+  npm run build
+
+  export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+  cargo build --release --manifest-path src-tauri/Cargo.toml
+}
+
+package() {
+  cd "$srcdir/$pkgname"
+
+  install -Dm755 "src-tauri/target/release/local-proton" "$pkgdir/usr/bin/local-proton"
+  install -Dm644 "$srcdir/local-proton.desktop" "$pkgdir/usr/share/applications/local-proton.desktop"
+
+  install -Dm644 "src-tauri/icons/32x32.png" "$pkgdir/usr/share/icons/hicolor/32x32/apps/local-proton.png"
+  install -Dm644 "src-tauri/icons/64x64.png" "$pkgdir/usr/share/icons/hicolor/64x64/apps/local-proton.png"
+  install -Dm644 "src-tauri/icons/128x128.png" "$pkgdir/usr/share/icons/hicolor/128x128/apps/local-proton.png"
+  install -Dm644 "src-tauri/icons/128x128@2x.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/local-proton.png"
+  install -Dm644 "src-tauri/icons/icon.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/local-proton.png"
+}

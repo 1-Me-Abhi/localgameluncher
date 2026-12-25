@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=LocalProton
+Comment=Lightweight local Windows game launcher powered by umu-run
+Exec=local-proton
+Icon=local-proton
+Terminal=false
+Type=Application
+Categories=Game;
+StartupWMClass=local-proton
