@@ -22,7 +22,8 @@ source=(
   "$pkgname-$pkgver.tar.gz::https://github.com/1-Me-Abhi/localgameluncher/archive/refs/tags/v$pkgver.tar.gz"
   "local-proton.desktop"
 )
-sha256sums=('SKIP' 'SKIP')
+sha256sums=('dbfdbf862ea9b60a2e7e7f8fb95117e8bc9a6b8e181862cf125daf8bc440751f'
+            '40f8e7353f2a08d0a3474da9f47e587048da3d61e7a7098ca720beb58303fe7e')
 
 build() {
   cd "$srcdir/localgameluncher-$pkgver"
