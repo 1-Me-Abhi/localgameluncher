@@ -1,7 +1,7 @@
 # Maintainer: Abhi <https://github.com/1-Me-Abhi>
 pkgname=local-proton
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Lightweight local Windows game launcher powered by umu-run"
 arch=('aarch64' 'x86_64')
 url="https://github.com/1-Me-Abhi/localgameluncher"
@@ -29,10 +29,8 @@ build() {
   cd "$srcdir/localgameluncher-$pkgver"
 
   npm ci
-  npm run build
-
   export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
-  cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+  npx tauri build --no-bundle
 }
 
 package() {

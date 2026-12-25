@@ -1,7 +1,7 @@
 pkgbase = local-proton
 	pkgdesc = Lightweight local Windows game launcher powered by umu-run
 	pkgver = 0.1.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/1-Me-Abhi/localgameluncher
 	arch = aarch64
 	arch = x86_64
