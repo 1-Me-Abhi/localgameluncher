@@ -1,5 +1,6 @@
 use crate::models::{
-    AddGameInput, AppSettings, AppState, Game, LibraryData, ProtonVersion, ScannedExe, SystemInfo,
+    AddGameInput, AppSettings, AppState, Game, LibraryData, OsThemeInfo, ProtonVersion, ScannedExe,
+    SystemInfo,
 };
 use chrono::Utc;
 use std::collections::HashSet;
@@ -395,4 +396,91 @@ pub async fn delete_prefix(state: State<'_, AppState>, game_id: String) -> Resul
         .await
         .map_err(|e| format!("Failed to delete prefix directory: {e}"))?;
     Ok(())
+}
+
+fn map_gnome_accent_to_hex(name: &str) -> Option<String> {
+    match name.trim().trim_matches('\'') {
+        "blue" => Some("#2563eb".to_string()),
+        "teal" => Some("#0d9488".to_string()),
+        "green" => Some("#10b981".to_string()),
+        "yellow" => Some("#eab308".to_string()),
+        "orange" => Some("#f97316".to_string()),
+        "red" => Some("#ef4444".to_string()),
+        "pink" => Some("#ec4899".to_string()),
+        "purple" => Some("#8b5cf6".to_string()),
+        "slate" => Some("#64748b".to_string()),
+        _ => None,
+    }
+}
+
+fn extract_toml_hex(contents: &str, key: &str) -> Option<String> {
+    for line in contents.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('#') {
+            continue;
+        }
+        if let Some((k, v)) = trimmed.split_once('=') {
+            if k.trim() == key {
+                let val = v.trim().trim_matches('"').trim_matches('\'');
+                if val.starts_with('#') && (val.len() == 7 || val.len() == 9) {
+                    return Some(val.to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+#[tauri::command]
+pub async fn get_os_theme() -> OsThemeInfo {
+    let mut color_scheme = "system".to_string();
+    let mut accent_color: Option<String> = None;
+    let mut background: Option<String> = None;
+    let mut foreground: Option<String> = None;
+
+    if let Some(config_dir) = dirs::config_dir() {
+        let omarchy_theme_dir = config_dir.join("omarchy/current/theme");
+        if omarchy_theme_dir.join("light.mode").exists() {
+            color_scheme = "light".to_string();
+        }
+        if let Ok(colors_toml) = tokio::fs::read_to_string(omarchy_theme_dir.join("colors.toml")).await {
+            accent_color = extract_toml_hex(&colors_toml, "accent")
+                .or_else(|| extract_toml_hex(&colors_toml, "color4"));
+            background = extract_toml_hex(&colors_toml, "background");
+            foreground = extract_toml_hex(&colors_toml, "foreground");
+        }
+    }
+
+    if color_scheme == "system" {
+        if let Ok(out) = tokio::process::Command::new("gsettings")
+            .args(["get", "org.gnome.desktop.interface", "color-scheme"])
+            .output()
+            .await
+        {
+            let s = String::from_utf8_lossy(&out.stdout).to_lowercase();
+            if s.contains("prefer-light") {
+                color_scheme = "light".to_string();
+            } else if s.contains("prefer-dark") {
+                color_scheme = "dark".to_string();
+            }
+        }
+    }
+
+    if accent_color.is_none() {
+        if let Ok(out) = tokio::process::Command::new("gsettings")
+            .args(["get", "org.gnome.desktop.interface", "accent-color"])
+            .output()
+            .await
+        {
+            let s = String::from_utf8_lossy(&out.stdout);
+            accent_color = map_gnome_accent_to_hex(&s);
+        }
+    }
+
+    OsThemeInfo {
+        color_scheme,
+        accent_color,
+        background,
+        foreground,
+    }
 }

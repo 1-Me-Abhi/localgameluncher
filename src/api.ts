@@ -5,6 +5,7 @@ import type {
   DependencyStatus,
   Game,
   LibraryData,
+  OsThemeInfo,
   ProtonVersion,
   ScannedExe,
   SystemInfo,
@@ -31,6 +32,7 @@ export const api = {
   deletePrefix: (gameId: string) => invoke<void>("delete_prefix", { gameId }),
   runWinetricks: (gameId: string) => invoke<void>("run_winetricks", { gameId }),
   checkDependencies: () => invoke<DependencyStatus>("check_dependencies"),
+  getOsTheme: () => invoke<OsThemeInfo>("get_os_theme"),
 };
 
 export function resolveCoverSrc(coverImagePath: string | null): string | null {

@@ -155,14 +155,17 @@
 />
 
 {#if isOpen}
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-xl rounded-2xl border border-[#262b36] bg-[#181b21] shadow-2xl">
-      <div class="flex items-center justify-between border-b border-[#262b36] px-6 py-4">
-        <h2 class="text-lg font-semibold text-white">Add Local Game</h2>
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-md">
+    <div
+      class="w-full max-w-xl rounded-[24px] border border-[var(--lp-border-strong)] bg-[var(--lp-modal)] shadow-[0_24px_64px_rgba(0,0,0,0.55)] backdrop-blur-2xl"
+    >
+      <div class="flex items-center justify-between border-b border-[var(--lp-border)] px-6 py-4">
+        <h2 class="text-lg font-semibold tracking-tight text-[var(--lp-text)]">Add Local Game</h2>
         <button
           type="button"
           onclick={onClose}
-          class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-[#262b36] hover:text-white"
+          title="Close (Esc)"
+          class="cursor-pointer rounded-full p-1.5 text-[var(--lp-text-muted)] transition hover:bg-[var(--lp-surface-hover)] hover:text-[var(--lp-text)]"
         >
           <X class="h-5 w-5" />
         </button>
@@ -173,7 +176,7 @@
           <button
             type="button"
             onclick={handlePickExe}
-            class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#262b36] bg-[#12151b] px-4 py-3 text-sm font-medium text-slate-200 transition hover:border-blue-500/60 hover:bg-[#1c212b]"
+            class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--lp-border-strong)] bg-[var(--lp-surface-subtle)] px-4 py-3 text-sm font-medium text-[var(--lp-text)] transition hover:border-[var(--lp-accent)] hover:bg-[var(--lp-surface-hover)]"
           >
             <FileCode class="h-4 w-4 text-blue-400" />
             Select .exe File
@@ -182,7 +185,7 @@
             type="button"
             onclick={handlePickFolder}
             disabled={scanning}
-            class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#262b36] bg-[#12151b] px-4 py-3 text-sm font-medium text-slate-200 transition hover:border-blue-500/60 hover:bg-[#1c212b] disabled:opacity-60"
+            class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--lp-border-strong)] bg-[var(--lp-surface-subtle)] px-4 py-3 text-sm font-medium text-[var(--lp-text)] transition hover:border-[var(--lp-accent)] hover:bg-[var(--lp-surface-hover)] disabled:opacity-60"
           >
             {#if scanning}
               <Loader2 class="h-4 w-4 animate-spin text-blue-400" />
@@ -195,13 +198,13 @@
 
         {#if scannedExes.length > 0}
           <div>
-            <label for="detected-exe" class="mb-1.5 block text-xs font-medium text-slate-300">
+            <label for="detected-exe" class="mb-1.5 block text-xs font-medium text-[var(--lp-text-muted)]">
               Detected Executables ({scannedExes.length})
             </label>
             <select
               id="detected-exe"
               bind:value={exePath}
-              class="w-full rounded-lg border border-[#262b36] bg-[#0f1115] px-3 py-2 text-sm text-slate-100 outline-none focus:border-blue-500"
+              class="w-full rounded-xl border border-[var(--lp-border-strong)] bg-[var(--lp-input)] px-3.5 py-2.5 text-sm text-[var(--lp-text)] outline-none focus:border-[var(--lp-accent)]"
             >
               {#each scannedExes as exe (exe.path)}
                 <option value={exe.path}>{exe.relativePath}</option>
@@ -211,7 +214,7 @@
         {/if}
 
         <div>
-          <label for="exe-path" class="mb-1.5 block text-xs font-medium text-slate-300">
+          <label for="exe-path" class="mb-1.5 block text-xs font-medium text-[var(--lp-text-muted)]">
             Executable Path
           </label>
           <input
@@ -219,12 +222,12 @@
             type="text"
             bind:value={exePath}
             placeholder="/home/user/Games/MyGame/game.exe"
-            class="w-full rounded-lg border border-[#262b36] bg-[#0f1115] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500"
+            class="w-full rounded-xl border border-[var(--lp-border-strong)] bg-[var(--lp-input)] px-3.5 py-2.5 font-mono text-xs text-[var(--lp-text)] placeholder-[var(--lp-text-subtle)] outline-none focus:border-[var(--lp-accent)]"
           />
         </div>
 
         <div>
-          <label for="game-title" class="mb-1.5 block text-xs font-medium text-slate-300">
+          <label for="game-title" class="mb-1.5 block text-xs font-medium text-[var(--lp-text-muted)]">
             Game Title
           </label>
           <input
@@ -232,18 +235,18 @@
             type="text"
             bind:value={title}
             placeholder="Example Game"
-            class="w-full rounded-lg border border-[#262b36] bg-[#0f1115] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500"
+            class="w-full rounded-xl border border-[var(--lp-border-strong)] bg-[var(--lp-input)] px-3.5 py-2.5 text-sm text-[var(--lp-text)] placeholder-[var(--lp-text-subtle)] outline-none focus:border-[var(--lp-accent)]"
           />
         </div>
 
         <div>
-          <label for="proton-version" class="mb-1.5 block text-xs font-medium text-slate-300">
+          <label for="proton-version" class="mb-1.5 block text-xs font-medium text-[var(--lp-text-muted)]">
             Proton Version
           </label>
           <select
             id="proton-version"
             bind:value={protonPath}
-            class="w-full rounded-lg border border-[#262b36] bg-[#0f1115] px-3 py-2 text-sm text-slate-100 outline-none focus:border-blue-500"
+            class="w-full rounded-xl border border-[var(--lp-border-strong)] bg-[var(--lp-input)] px-3.5 py-2.5 text-sm text-[var(--lp-text)] outline-none focus:border-[var(--lp-accent)]"
           >
             {#each protonVersions as pv (pv.path)}
               <option value={pv.path}>{pv.name}</option>
@@ -252,7 +255,7 @@
         </div>
 
         <div>
-          <label for="cover-source" class="mb-1.5 block text-xs font-medium text-slate-300">
+          <label for="cover-source" class="mb-1.5 block text-xs font-medium text-[var(--lp-text-muted)]">
             Cover Art (Optional — Local File or Image URL)
           </label>
           <div class="flex items-center gap-2">
@@ -261,47 +264,51 @@
               type="text"
               bind:value={coverSource}
               placeholder="/path/to/cover.jpg or https://..."
-              class="flex-1 rounded-lg border border-[#262b36] bg-[#0f1115] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500"
+              class="flex-1 rounded-xl border border-[var(--lp-border-strong)] bg-[var(--lp-input)] px-3.5 py-2.5 text-sm text-[var(--lp-text)] placeholder-[var(--lp-text-subtle)] outline-none focus:border-[var(--lp-accent)]"
             />
             <button
               type="button"
               onclick={handlePickCoverFile}
-              class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#262b36] bg-[#12151b] px-3 py-2 text-sm text-slate-200 transition hover:bg-[#262b36]"
+              class="flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--lp-border-strong)] bg-[var(--lp-surface-subtle)] px-3.5 py-2.5 text-sm text-[var(--lp-text)] transition hover:bg-[var(--lp-surface-hover)]"
             >
-              <ImageIcon class="h-4 w-4 text-slate-400" />
+              <ImageIcon class="h-4 w-4 text-[var(--lp-text-muted)]" />
               Browse
             </button>
           </div>
           {#if previewSrc}
-            <div class="mt-2 flex items-center gap-3">
+            <div class="mt-2.5 flex items-center gap-3">
               <img
                 src={previewSrc}
                 alt="Cover preview"
-                class="h-16 w-11 rounded border border-[#262b36] object-cover"
+                class="h-16 w-11 rounded-lg border border-[var(--lp-border-strong)] object-cover"
               />
-              <span class="text-xs text-slate-400">Cover preview</span>
+              <div>
+                <span class="block text-xs font-medium text-[var(--lp-text)]">2:3 Cover Preview</span>
+                <span class="text-[11px] text-[var(--lp-text-muted)]">Cached locally on save</span>
+              </div>
             </div>
           {/if}
         </div>
 
         {#if error}
-          <div class="rounded-lg border border-rose-500/40 bg-rose-950/50 px-3 py-2 text-xs text-rose-300">
+          <div class="rounded-2xl border border-rose-500/40 bg-rose-950/50 px-3.5 py-2.5 text-xs text-rose-200">
             {error}
           </div>
         {/if}
 
-        <div class="flex justify-end gap-3 border-t border-[#262b36] pt-4">
+        <div class="flex justify-end gap-3 border-t border-[var(--lp-border)] pt-4">
           <button
             type="button"
             onclick={onClose}
-            class="cursor-pointer rounded-lg border border-[#262b36] px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-[#262b36]"
+            class="cursor-pointer rounded-full border border-[var(--lp-border-strong)] bg-[var(--lp-surface-subtle)] px-5 py-2 text-sm font-medium text-[var(--lp-text)] transition hover:bg-[var(--lp-surface-hover)]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            class="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-60"
+            style="background-color: var(--lp-accent)"
+            class="flex cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold text-white shadow-[var(--lp-btn-highlight)] transition hover:brightness-110 disabled:opacity-60"
           >
             {#if submitting}
               <Loader2 class="h-4 w-4 animate-spin" />

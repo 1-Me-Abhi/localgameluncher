@@ -3,9 +3,9 @@ pub mod launcher;
 pub mod models;
 
 use commands::{
-    add_game, delete_prefix, get_library, get_system_info, load_library_sync, open_folder,
-    remove_game, resolve_library_path, save_cover_image, scan_exe_files, scan_proton_versions,
-    update_game, update_settings,
+    add_game, delete_prefix, get_library, get_os_theme, get_system_info, load_library_sync,
+    open_folder, remove_game, resolve_library_path, save_cover_image, scan_exe_files,
+    scan_proton_versions, update_game, update_settings,
 };
 use launcher::{
     check_dependencies, get_game_logs, get_running_games, launch_game, run_winetricks, stop_game,
@@ -47,6 +47,7 @@ pub fn run() {
             delete_prefix,
             run_winetricks,
             check_dependencies,
+            get_os_theme,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

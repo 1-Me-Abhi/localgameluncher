@@ -67,31 +67,31 @@
 <svelte:window onkeydown={handleWindowKeydown} />
 
 <div class="flex h-full flex-col">
-  <header class="flex flex-wrap items-center justify-between gap-4 border-b border-[#262b36] px-6 py-4">
+  <header class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--lp-border)] px-6 py-4">
     <div>
-      <h1 class="text-xl font-semibold text-white">Library</h1>
-      <p class="text-xs text-slate-400">
+      <h1 class="text-xl font-semibold tracking-tight text-[var(--lp-text)]">Library</h1>
+      <p class="text-xs text-[var(--lp-text-muted)]">
         {games.length} {games.length === 1 ? "game" : "games"} installed locally
       </p>
     </div>
 
     <div class="flex flex-wrap items-center gap-3">
       <div class="relative">
-        <Search class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--lp-text-muted)]" />
         <input
           bind:this={searchInput}
           type="text"
           bind:value={searchQuery}
           placeholder="Search games... ( / )"
-          class="w-60 rounded-lg border border-[#262b36] bg-[#181b21] py-2 pr-3 pl-9 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-blue-500"
+          class="w-60 rounded-full border border-[var(--lp-border-strong)] bg-[var(--lp-surface)] py-2 pr-4 pl-10 text-sm text-[var(--lp-text)] placeholder-[var(--lp-text-subtle)] outline-none backdrop-blur-md transition focus:border-[var(--lp-accent)]"
         />
       </div>
 
       <div class="relative flex items-center">
-        <ArrowUpDown class="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
+        <ArrowUpDown class="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--lp-text-muted)]" />
         <select
           bind:value={sortBy}
-          class="cursor-pointer appearance-none rounded-lg border border-[#262b36] bg-[#181b21] py-2 pr-8 pl-9 text-sm text-slate-200 outline-none transition focus:border-blue-500"
+          class="cursor-pointer appearance-none rounded-full border border-[var(--lp-border-strong)] bg-[var(--lp-surface)] py-2 pr-8 pl-10 text-sm text-[var(--lp-text)] outline-none backdrop-blur-md transition focus:border-[var(--lp-accent)]"
         >
           <option value="alphabetical">Alphabetical</option>
           <option value="recentlyPlayed">Recently Played</option>
@@ -104,27 +104,32 @@
   <div class="flex-1 overflow-y-auto p-6">
     {#if games.length === 0}
       <div
-        class="flex h-full min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#262b36] bg-[#14171d] p-8 text-center"
+        class="flex h-full min-h-[360px] flex-col items-center justify-center rounded-[24px] border border-dashed border-[var(--lp-border-strong)] bg-[var(--lp-surface)] p-8 text-center"
       >
-        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#181b21] text-blue-400">
+        <div
+          style="background-color: var(--lp-accent-soft); color: var(--lp-accent)"
+          class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl"
+        >
           <Gamepad2 class="h-7 w-7" />
         </div>
-        <h2 class="text-lg font-semibold text-white">No local games yet</h2>
-        <p class="mt-1 max-w-md text-sm text-slate-400">
-          Add a Windows <code class="text-slate-300">.exe</code> or scan a game folder to create
-          an isolated prefix and launch with <code class="text-slate-300">umu-run</code>.
+        <h2 class="text-lg font-semibold text-[var(--lp-text)]">No local games yet</h2>
+        <p class="mt-1 max-w-md text-sm text-[var(--lp-text-muted)]">
+          Add a Windows <code class="font-mono text-[var(--lp-text)]">.exe</code> or scan a game
+          folder to create an isolated prefix and launch with{" "}
+          <code class="font-mono text-[var(--lp-text)]">umu-run</code>.
         </p>
         <button
           type="button"
           onclick={onAddGame}
-          class="mt-5 flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-500"
+          style="background-color: var(--lp-accent)"
+          class="mt-5 flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-[var(--lp-btn-highlight)] transition hover:brightness-110"
         >
           <Plus class="h-4 w-4" />
           Add Your First Game
         </button>
       </div>
     {:else if filteredGames.length === 0}
-      <div class="flex h-64 flex-col items-center justify-center text-center text-slate-400">
+      <div class="flex h-64 flex-col items-center justify-center text-center text-[var(--lp-text-muted)]">
         <p class="text-sm">No games match &ldquo;{searchQuery}&rdquo;.</p>
       </div>
     {:else}

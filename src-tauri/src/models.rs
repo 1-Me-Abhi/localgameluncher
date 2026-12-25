@@ -115,6 +115,15 @@ pub struct SystemInfo {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct OsThemeInfo {
+    pub color_scheme: String,
+    pub accent_color: Option<String>,
+    pub background: Option<String>,
+    pub foreground: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DependencyStatus {
     pub umu_run: bool,
     pub gamemoderun: bool,

@@ -2,13 +2,55 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: dark light;
+    --lp-bg: #0f1115;
+    --lp-sidebar: rgba(22, 25, 32, 0.9);
+    --lp-surface: rgba(24, 27, 33, 0.9);
+    --lp-surface-subtle: rgba(255, 255, 255, 0.04);
+    --lp-surface-hover: rgba(255, 255, 255, 0.08);
+    --lp-surface-active: rgba(255, 255, 255, 0.11);
+    --lp-modal: rgba(28, 31, 38, 0.95);
+    --lp-input: rgba(15, 17, 21, 0.9);
+    --lp-border: rgba(255, 255, 255, 0.08);
+    --lp-border-strong: rgba(255, 255, 255, 0.14);
+    --lp-text: #f1f5f9;
+    --lp-text-muted: #94a3b8;
+    --lp-text-subtle: #64748b;
+    --lp-accent: #2563eb;
+    --lp-accent-soft: rgba(37, 99, 235, 0.16);
+    --lp-console-bg: #0b0d11;
+    --lp-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --lp-btn-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --lp-bg: #f5f5f7;
+    --lp-sidebar: rgba(242, 242, 247, 0.88);
+    --lp-surface: rgba(255, 255, 255, 0.92);
+    --lp-surface-subtle: rgba(0, 0, 0, 0.035);
+    --lp-surface-hover: rgba(0, 0, 0, 0.06);
+    --lp-surface-active: rgba(0, 0, 0, 0.09);
+    --lp-modal: rgba(255, 255, 255, 0.96);
+    --lp-input: rgba(255, 255, 255, 0.95);
+    --lp-border: rgba(0, 0, 0, 0.08);
+    --lp-border-strong: rgba(0, 0, 0, 0.14);
+    --lp-text: #1d1d1f;
+    --lp-text-muted: #6e6e73;
+    --lp-text-subtle: #86868b;
+    --lp-accent: #007aff;
+    --lp-accent-soft: rgba(0, 122, 255, 0.12);
+    --lp-console-bg: #161920;
+    --lp-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    --lp-btn-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   }
 
   body {
-    background-color: #0f1115;
-    color: #f1f5f9;
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--lp-bg);
+    color: var(--lp-text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 }
 
@@ -18,14 +60,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0f1115;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #262b36;
+  background: var(--lp-border-strong);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #363d4d;
+  background: var(--lp-text-subtle);
 }

@@ -25,7 +25,9 @@
 </script>
 
 <div
-  class="group relative flex flex-col overflow-hidden rounded-xl border border-[#262b36] bg-[#181b21] transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/60 hover:shadow-lg hover:shadow-black/40"
+  class="group relative flex flex-col overflow-hidden rounded-[20px] border bg-[var(--lp-surface)] shadow-[var(--lp-inner-highlight)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/30 {isRunning
+    ? 'border-emerald-500/50'
+    : 'border-[var(--lp-border)] hover:border-[var(--lp-accent)]'}"
 >
   <div class="relative aspect-[2/3] w-full overflow-hidden bg-[#12151b]">
     {#if coverSrc}
@@ -40,7 +42,7 @@
         class="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#1b2230] via-[#151922] to-[#0f1115] p-4 text-center"
       >
         <div
-          class="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#2d3545] bg-[#1f2633] text-xl font-bold tracking-wider text-blue-400"
+          class="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-xl font-bold tracking-wider text-blue-400"
         >
           {getMonogram(game.title)}
         </div>
@@ -67,7 +69,7 @@
           <button
             type="button"
             onclick={() => onStop(game)}
-            class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-rose-500"
+            class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-rose-600 px-3 py-2 text-xs font-semibold text-white shadow-[var(--lp-btn-highlight)] transition hover:bg-rose-500"
           >
             <Square class="h-3.5 w-3.5 fill-current" />
             Stop
@@ -76,7 +78,8 @@
           <button
             type="button"
             onclick={() => onPlay(game)}
-            class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-500"
+            style="background-color: var(--lp-accent)"
+            class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-white shadow-[var(--lp-btn-highlight)] transition hover:brightness-110"
           >
             <Play class="h-3.5 w-3.5 fill-current" />
             Play
@@ -87,7 +90,7 @@
           type="button"
           onclick={() => onOpenDetails(game)}
           title="Settings / Details"
-          class="flex cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-[#181b21]/90 p-2 text-slate-200 transition hover:bg-[#262b36] hover:text-white"
+          class="flex cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#181b21]/85 p-2 text-slate-200 backdrop-blur-md transition hover:bg-white/[0.14] hover:text-white"
         >
           <Settings class="h-4 w-4" />
         </button>
@@ -95,8 +98,8 @@
     </div>
   </div>
 
-  <div class="flex items-center justify-between gap-2 border-t border-[#262b36] px-3 py-2.5">
-    <p class="truncate text-sm font-medium text-slate-100" title={game.title}>
+  <div class="flex items-center justify-between gap-2 border-t border-[var(--lp-border)] px-3.5 py-2.5">
+    <p class="truncate text-sm font-medium text-[var(--lp-text)]" title={game.title}>
       {game.title}
     </p>
   </div>

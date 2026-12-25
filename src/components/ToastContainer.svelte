@@ -19,11 +19,11 @@
   <div class="pointer-events-none fixed right-5 bottom-5 z-[60] flex max-w-sm flex-col gap-2">
     {#each toasts as toast (toast.id)}
       <div
-        class="pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-md {toast.kind === 'error'
+        class="pointer-events-auto flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs shadow-2xl backdrop-blur-2xl {toast.kind === 'error'
           ? 'border-rose-500/40 bg-rose-950/90 text-rose-100'
           : toast.kind === 'success'
             ? 'border-emerald-500/40 bg-emerald-950/90 text-emerald-100'
-            : 'border-blue-500/40 bg-[#181b21]/95 text-slate-100'}"
+            : 'border-[var(--lp-border-strong)] bg-[var(--lp-modal)] text-[var(--lp-text)]'}"
       >
         {#if toast.kind === "error"}
           <AlertCircle class="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
@@ -38,7 +38,7 @@
         <button
           type="button"
           onclick={() => onDismiss(toast.id)}
-          class="cursor-pointer rounded p-0.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+          class="cursor-pointer rounded-full p-0.5 text-[var(--lp-text-muted)] transition hover:bg-[var(--lp-surface-hover)] hover:text-[var(--lp-text)]"
         >
           <X class="h-3.5 w-3.5" />
         </button>

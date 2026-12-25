@@ -72,6 +72,13 @@ export interface DependencyStatus {
   fex: boolean;
 }
 
+export interface OsThemeInfo {
+  colorScheme: "dark" | "light" | "system" | string;
+  accentColor: string | null;
+  background: string | null;
+  foreground: string | null;
+}
+
 export interface GameStartedEvent {
   gameId: string;
   pid: number;

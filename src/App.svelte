@@ -18,6 +18,7 @@
     GameStartedEvent,
     LibraryData,
     NavTab,
+    OsThemeInfo,
     ProtonVersion,
     SystemInfo,
   } from "./types";
@@ -35,6 +36,27 @@
   let toasts = $state<ToastItem[]>([]);
   let nextToastId = 1;
 
+  function applyOsTheme(osTheme: OsThemeInfo | null) {
+    const root = document.documentElement;
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const resolvedScheme =
+      osTheme?.colorScheme === "light"
+        ? "light"
+        : osTheme?.colorScheme === "dark"
+          ? "dark"
+          : prefersDark
+            ? "dark"
+            : "light";
+
+    root.setAttribute("data-theme", resolvedScheme);
+
+    if (osTheme?.accentColor) {
+      root.style.setProperty("--lp-accent", osTheme.accentColor);
+    } else {
+      root.style.removeProperty("--lp-accent");
+    }
+  }
+
   function pushToast(kind: ToastItem["kind"], message: string) {
     const id = nextToastId++;
     toasts = [...toasts, { id, kind, message }];
@@ -48,18 +70,25 @@
   }
 
   async function refreshEnvironment() {
-    const [protons, sys, deps] = await Promise.all([
+    const [protons, sys, deps, osTheme] = await Promise.all([
       api.scanProtonVersions(),
       api.getSystemInfo(),
       api.checkDependencies(),
+      api.getOsTheme(),
     ]);
     protonVersions = protons;
     systemInfo = sys;
     dependencies = deps;
+    applyOsTheme(osTheme);
   }
 
   onMount(() => {
     const unlisteners: UnlistenFn[] = [];
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSchemeChange = () => {
+      api.getOsTheme().then(applyOsTheme).catch(() => applyOsTheme(null));
+    };
+    mediaQuery.addEventListener("change", onSchemeChange);
 
     (async () => {
       try {
@@ -119,6 +148,7 @@
     })();
 
     return () => {
+      mediaQuery.removeEventListener("change", onSchemeChange);
       for (const unlisten of unlisteners) {
         unlisten();
       }
@@ -187,19 +217,22 @@
   }
 </script>
 
-<div class="flex h-screen w-screen overflow-hidden bg-[#0f1115] text-slate-100">
-  <aside class="flex w-60 shrink-0 flex-col border-r border-[#262b36] bg-[#181b21]">
-    <div class="flex items-center justify-between border-b border-[#262b36] px-5 py-4">
+<div class="flex h-screen w-screen overflow-hidden bg-[var(--lp-bg)] text-[var(--lp-text)]">
+  <aside class="flex w-60 shrink-0 flex-col border-r border-[var(--lp-border)] bg-[var(--lp-sidebar)] backdrop-blur-2xl">
+    <div class="flex items-center justify-between border-b border-[var(--lp-border)] px-5 py-4">
       <div class="flex items-center gap-2.5">
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
+        <div
+          style="background-color: var(--lp-accent)"
+          class="flex h-8 w-8 items-center justify-center rounded-xl text-white shadow-[var(--lp-btn-highlight)]"
+        >
           <Gamepad2 class="h-4 w-4" />
         </div>
-        <span class="text-base font-bold tracking-tight text-white">
+        <span class="text-base font-semibold tracking-tight text-[var(--lp-text)]">
           LocalProton
         </span>
       </div>
       {#if systemInfo?.isArm64}
-        <span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">
+        <span class="rounded-full border border-emerald-500/25 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
           ARM64
         </span>
       {/if}
@@ -209,7 +242,8 @@
       <button
         type="button"
         onclick={() => (isAddModalOpen = true)}
-        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500"
+        style="background-color: var(--lp-accent)"
+        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-white shadow-[var(--lp-btn-highlight)] transition hover:brightness-110"
       >
         <Plus class="h-4 w-4" />
         Add Game
@@ -220,9 +254,9 @@
       <button
         type="button"
         onclick={() => (activeTab = "library")}
-        class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {activeTab === 'library'
-          ? 'bg-[#262b36] text-white'
-          : 'text-slate-400 hover:bg-[#1f242d] hover:text-slate-200'}"
+        class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition {activeTab === 'library'
+          ? 'bg-[var(--lp-surface-active)] text-[var(--lp-text)] shadow-[var(--lp-inner-highlight)]'
+          : 'text-[var(--lp-text-muted)] hover:bg-[var(--lp-surface-hover)] hover:text-[var(--lp-text)]'}"
       >
         <Gamepad2 class="h-4 w-4" />
         Library
@@ -230,9 +264,9 @@
       <button
         type="button"
         onclick={() => (activeTab = "logs")}
-        class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {activeTab === 'logs'
-          ? 'bg-[#262b36] text-white'
-          : 'text-slate-400 hover:bg-[#1f242d] hover:text-slate-200'}"
+        class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition {activeTab === 'logs'
+          ? 'bg-[var(--lp-surface-active)] text-[var(--lp-text)] shadow-[var(--lp-inner-highlight)]'
+          : 'text-[var(--lp-text-muted)] hover:bg-[var(--lp-surface-hover)] hover:text-[var(--lp-text)]'}"
       >
         <Terminal class="h-4 w-4" />
         Logs
@@ -240,18 +274,18 @@
       <button
         type="button"
         onclick={() => (activeTab = "settings")}
-        class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {activeTab === 'settings'
-          ? 'bg-[#262b36] text-white'
-          : 'text-slate-400 hover:bg-[#1f242d] hover:text-slate-200'}"
+        class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition {activeTab === 'settings'
+          ? 'bg-[var(--lp-surface-active)] text-[var(--lp-text)] shadow-[var(--lp-inner-highlight)]'
+          : 'text-[var(--lp-text-muted)] hover:bg-[var(--lp-surface-hover)] hover:text-[var(--lp-text)]'}"
       >
         <Settings class="h-4 w-4" />
         Settings
       </button>
     </nav>
 
-    <div class="border-t border-[#262b36] px-4 py-3 text-xs text-slate-400">
+    <div class="border-t border-[var(--lp-border)] px-4 py-3 text-xs text-[var(--lp-text-muted)]">
       <div class="flex items-center gap-2">
-        <Cpu class="h-3.5 w-3.5 text-slate-500" />
+        <Cpu class="h-3.5 w-3.5 text-[var(--lp-text-subtle)]" />
         <span>
           {systemInfo ? `${systemInfo.os} / ${systemInfo.arch}` : "Detecting host..."}
         </span>
