@@ -8,6 +8,7 @@
   import LibraryView from "./components/LibraryView.svelte";
   import LogsView from "./components/LogsView.svelte";
   import SettingsView from "./components/SettingsView.svelte";
+  import ToastContainer, { type ToastItem } from "./components/ToastContainer.svelte";
   import type {
     AppSettings,
     DependencyStatus,
@@ -31,7 +32,20 @@
   let runningGameIds = $state(new Set<string>());
   let liveLogs = $state<Record<string, GameLogEvent[]>>({});
   let selectedLogGameId = $state<string | null>(null);
-  let notice = $state<string | null>(null);
+  let toasts = $state<ToastItem[]>([]);
+  let nextToastId = 1;
+
+  function pushToast(kind: ToastItem["kind"], message: string) {
+    const id = nextToastId++;
+    toasts = [...toasts, { id, kind, message }];
+    setTimeout(() => {
+      dismissToast(id);
+    }, 4500);
+  }
+
+  function dismissToast(id: number) {
+    toasts = toasts.filter((t) => t.id !== id);
+  }
 
   async function refreshEnvironment() {
     const [protons, sys, deps] = await Promise.all([
@@ -57,7 +71,7 @@
         library = lib;
         runningGameIds = new Set(running);
       } catch (err) {
-        notice = `Failed to load initial state: ${String(err)}`;
+        pushToast("error", `Failed to load initial state: ${String(err)}`);
       }
 
       unlisteners.push(
@@ -67,11 +81,20 @@
           runningGameIds = next;
           selectedLogGameId = event.payload.gameId;
           liveLogs = { ...liveLogs, [event.payload.gameId]: [] };
+          const title =
+            library?.games.find((g) => g.id === event.payload.gameId)?.title ?? "Game";
+          pushToast("info", `Launched ${title} (PID ${event.payload.pid})`);
         }),
         await listen<GameExitedEvent>("game-exited", async (event) => {
           const next = new Set(runningGameIds);
           next.delete(event.payload.gameId);
           runningGameIds = next;
+          const title =
+            library?.games.find((g) => g.id === event.payload.gameId)?.title ?? "Game";
+          pushToast(
+            "success",
+            `${title} exited (${event.payload.durationSeconds}s session)`
+          );
           try {
             const refreshed = await api.getLibrary();
             library = refreshed;
@@ -106,6 +129,7 @@
     if (library) {
       library = { ...library, games: [...library.games, game] };
     }
+    pushToast("success", `Added "${game.title}" to library`);
   }
 
   function handleGameUpdated(updated: Game) {
@@ -121,6 +145,8 @@
   }
 
   function handleGameRemoved(gameId: string) {
+    const removedTitle =
+      library?.games.find((g) => g.id === gameId)?.title ?? "Game";
     if (library) {
       library = {
         ...library,
@@ -130,6 +156,7 @@
     if (selectedGame?.id === gameId) {
       selectedGame = null;
     }
+    pushToast("info", `Removed "${removedTitle}" from library`);
   }
 
   function handleSettingsSaved(settings: AppSettings) {
@@ -139,20 +166,19 @@
   }
 
   async function handlePlayGame(game: Game) {
-    notice = null;
     try {
       await api.launchGame(game.id);
     } catch (err) {
-      notice = String(err);
+      pushToast("error", String(err));
     }
   }
 
   async function handleStopGame(game: Game) {
-    notice = null;
     try {
       await api.stopGame(game.id);
+      pushToast("info", `Stopping ${game.title}...`);
     } catch (err) {
-      notice = String(err);
+      pushToast("error", String(err));
     }
   }
 
@@ -234,21 +260,6 @@
   </aside>
 
   <main class="relative flex flex-1 flex-col overflow-hidden">
-    {#if notice}
-      <div
-        class="flex items-center justify-between border-b border-blue-500/30 bg-blue-950/50 px-6 py-2 text-xs text-blue-200"
-      >
-        <span>{notice}</span>
-        <button
-          type="button"
-          onclick={() => (notice = null)}
-          class="cursor-pointer font-medium text-blue-300 hover:text-white"
-        >
-          Dismiss
-        </button>
-      </div>
-    {/if}
-
     {#if activeTab === "library"}
       <LibraryView
         games={library?.games ?? []}
@@ -296,4 +307,6 @@
     onGameUpdated={handleGameUpdated}
     onGameRemoved={handleGameRemoved}
   />
+
+  <ToastContainer {toasts} onDismiss={dismissToast} />
 </div>

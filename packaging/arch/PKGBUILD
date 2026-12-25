@@ -17,28 +17,29 @@ optdepends=(
   'mangohud: FPS and telemetry overlay'
   'winetricks: install Windows runtime DLLs in prefixes'
 )
-makedepends=('cargo' 'nodejs' 'npm' 'git')
+makedepends=('cargo' 'nodejs' 'npm')
 source=(
-  "$pkgname::git+file://${startdir}/../.."
+  "$pkgname-$pkgver.tar.gz::https://github.com/1-Me-Abhi/localgameluncher/archive/refs/tags/v$pkgver.tar.gz"
   "local-proton.desktop"
 )
 sha256sums=('SKIP' 'SKIP')
 
 build() {
-  cd "$srcdir/$pkgname"
+  cd "$srcdir/localgameluncher-$pkgver"
 
   npm ci
   npm run build
 
   export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
-  cargo build --release --manifest-path src-tauri/Cargo.toml
+  cargo build --release --locked --manifest-path src-tauri/Cargo.toml
 }
 
 package() {
-  cd "$srcdir/$pkgname"
+  cd "$srcdir/localgameluncher-$pkgver"
 
   install -Dm755 "src-tauri/target/release/local-proton" "$pkgdir/usr/bin/local-proton"
   install -Dm644 "$srcdir/local-proton.desktop" "$pkgdir/usr/share/applications/local-proton.desktop"
+  install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 
   install -Dm644 "src-tauri/icons/32x32.png" "$pkgdir/usr/share/icons/hicolor/32x32/apps/local-proton.png"
   install -Dm644 "src-tauri/icons/64x64.png" "$pkgdir/usr/share/icons/hicolor/64x64/apps/local-proton.png"

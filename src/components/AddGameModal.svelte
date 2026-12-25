@@ -146,6 +146,14 @@
   }
 </script>
 
+<svelte:window
+  onkeydown={(e) => {
+    if (isOpen && e.key === "Escape") {
+      onClose();
+    }
+  }}
+/>
+
 {#if isOpen}
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
     <div class="w-full max-w-xl rounded-2xl border border-[#262b36] bg-[#181b21] shadow-2xl">

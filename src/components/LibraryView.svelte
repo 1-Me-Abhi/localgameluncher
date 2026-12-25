@@ -23,6 +23,24 @@
 
   let searchQuery = $state("");
   let sortBy = $state<SortOption>("alphabetical");
+  let searchInput: HTMLInputElement | undefined = $state();
+
+  function handleWindowKeydown(e: KeyboardEvent) {
+    const target = e.target as HTMLElement | null;
+    const isInput =
+      target?.tagName === "INPUT" ||
+      target?.tagName === "TEXTAREA" ||
+      target?.tagName === "SELECT" ||
+      target?.isContentEditable;
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      searchInput?.focus();
+    } else if (e.key === "/" && !isInput) {
+      e.preventDefault();
+      searchInput?.focus();
+    }
+  }
 
   let filteredGames = $derived.by(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -46,6 +64,8 @@
   });
 </script>
 
+<svelte:window onkeydown={handleWindowKeydown} />
+
 <div class="flex h-full flex-col">
   <header class="flex flex-wrap items-center justify-between gap-4 border-b border-[#262b36] px-6 py-4">
     <div>
@@ -59,9 +79,10 @@
       <div class="relative">
         <Search class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
+          bind:this={searchInput}
           type="text"
           bind:value={searchQuery}
-          placeholder="Search games..."
+          placeholder="Search games... ( / )"
           class="w-60 rounded-lg border border-[#262b36] bg-[#181b21] py-2 pr-3 pl-9 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-blue-500"
         />
       </div>
