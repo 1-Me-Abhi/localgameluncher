@@ -1,7 +1,7 @@
 # Maintainer: Abhi <https://github.com/1-Me-Abhi>
 pkgname=local-proton
-pkgver=0.1.0
-pkgrel=2
+pkgver=0.2.0
+pkgrel=1
 pkgdesc="Lightweight local Windows game launcher powered by umu-run"
 arch=('aarch64' 'x86_64')
 url="https://github.com/1-Me-Abhi/localgameluncher"
